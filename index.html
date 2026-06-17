@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Hello, P‑6 — a gentle onboarding</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,900;1,9..144,500&family=Mulish:wght@400;500;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    /* —— night mode —— soft, dim, easy on sleepy eyes */
+    --cream:#16142a;          /* deep plum-navy background */
+    --cream-2:#1f1c38;
+    --ink:#E7E2F4;            /* soft moonlight text */
+    --ink-soft:#9a92b8;
+    --peach:#caa6a0;
+    --blush:#c79ab0;
+    --lav:#9a8fce;
+    --lav-2:#3a3358;
+    --mint:#8ec7ac;
+    --sky:#8fb6cf;
+    --butter:#cdba8a;
+    --panel:#241f3d;          /* device body */
+    --panel-edge:#39335a;
+    --screen:#15302a;         /* dim teal LCD */
+    --screen-ink:#6fce9f;
+    /* control surfaces */
+    --ctrl-face:#322c4d;
+    --ctrl-edge:#48426c;
+    --ctrl-inner:#2a2544;
+    --ctrl-cap:#473f68;
+    --ctrl-soft:#5b5482;
+    /* action colors — softened for night */
+    --press:#ff9bb4;
+    --hold:#aa9cf2;
+    --turn:#52ceb4;
+    --shadow: 16px 26px 60px -26px rgba(0,0,0,.7);
+  }
+
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    font-family:'Mulish',sans-serif;
+    color:var(--ink);
+    background:var(--cream);
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+
+  /* ---------- atmosphere ---------- */
+  .bg{position:fixed;inset:0;z-index:-2;overflow:hidden}
+  .blob{position:absolute;border-radius:50%;filter:blur(90px);opacity:.22}
+  .b1{width:48vw;height:48vw;left:-14vw;top:-12vw;background:var(--blush)}
+  .b2{width:42vw;height:42vw;right:-12vw;top:6vw;background:var(--sky)}
+  .b3{width:46vw;height:46vw;left:8vw;bottom:-22vw;background:var(--butter)}
+  .b4{width:38vw;height:38vw;right:4vw;bottom:-14vw;background:var(--mint)}
+  .grain{position:fixed;inset:0;z-index:-1;opacity:.04;pointer-events:none;mix-blend-mode:screen;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");}
+
+  /* ---------- hero ---------- */
+  .hero{max-width:920px;margin:0 auto;padding:72px 24px 28px;text-align:center}
+  .kicker{font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:.34em;
+    font-size:12px;color:var(--ink-soft);margin-bottom:22px}
+  .kicker span{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--press);
+    vertical-align:middle;margin:0 10px 3px;animation:pulse 2.4s ease-in-out infinite}
+  .hero h1{font-family:'Fraunces',serif;font-weight:900;font-size:clamp(48px,9vw,104px);
+    line-height:.92;letter-spacing:-.02em;margin:0 0 18px}
+  .hero h1 em{font-style:italic;font-weight:500;color:var(--press)}
+  .hero p{font-size:clamp(16px,2.2vw,20px);color:var(--ink-soft);max-width:560px;margin:0 auto;line-height:1.6}
+  .scroll-hint{margin-top:34px;font-family:'DM Mono',monospace;font-size:12px;letter-spacing:.2em;
+    text-transform:uppercase;color:var(--ink-soft)}
+  .scroll-hint::after{content:"↓";display:block;font-size:18px;margin-top:8px;animation:bob 2s ease-in-out infinite}
+
+  @keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.6);opacity:.5}}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(7px)}}
+
+  /* ---------- console ---------- */
+  .console{max-width:1120px;margin:18px auto 60px;padding:0 22px}
+
+  .rail{display:flex;gap:8px;overflow-x:auto;padding:6px 2px 16px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .rail::-webkit-scrollbar{display:none}
+  .pill{flex:0 0 auto;font-family:'DM Mono',monospace;font-size:12.5px;letter-spacing:.02em;
+    border:1.5px solid var(--panel-edge);background:rgba(255,255,255,.04);color:var(--ink-soft);
+    padding:9px 15px;border-radius:999px;cursor:pointer;transition:.25s;white-space:nowrap;display:flex;align-items:center;gap:7px}
+  .pill:hover{transform:translateY(-2px);border-color:var(--lav)}
+  .pill.done{color:var(--ink);border-color:rgba(142,199,172,.5);background:rgba(142,199,172,.12)}
+  .pill.active{color:var(--cream);background:var(--ink);border-color:var(--ink);box-shadow:var(--shadow)}
+  .pill .n{font-size:11px;opacity:.6}
+  .pill.active .n{opacity:.8}
+
+  .deck{background:linear-gradient(160deg,var(--cream-2),#13112480);border-radius:30px;
+    padding:26px 26px 8px;box-shadow:var(--shadow);border:1px solid rgba(255,255,255,.06);position:relative}
+  .deck::before{content:"hold the glow";position:absolute;top:18px;right:24px;
+    font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-soft);opacity:.5}
+
+  .device-wrap{width:100%}
+  svg.device{width:100%;height:auto;display:block;font-family:'DM Mono',monospace;overflow:visible}
+  .caption{text-align:center;font-family:'DM Mono',monospace;font-size:12.5px;color:var(--ink-soft);
+    margin:14px 0 10px;letter-spacing:.02em;min-height:18px;transition:.2s}
+
+  /* device control base styles */
+  .ctrl{cursor:pointer}
+  .ctrl .hit{transition:filter .3s, fill .3s, stroke .3s}
+  .ctrl text{pointer-events:none;user-select:none}
+  .lbl{fill:var(--ink);font-size:11px;letter-spacing:.04em}
+  .lbl-sm{fill:var(--ink-soft);font-size:8.5px;letter-spacing:.06em}
+
+  /* highlight states (set via .hl + action class) */
+  .ctrl.hl{animation:throb 1.2s ease-in-out infinite}
+  .ctrl.hl .hit{stroke-width:3}
+  .ctrl.press .hit{stroke:var(--press);filter:drop-shadow(0 0 7px var(--press))}
+  .ctrl.hold  .hit{stroke:var(--hold); filter:drop-shadow(0 0 7px var(--hold))}
+  .ctrl.turn  .hit{stroke:var(--turn); filter:drop-shadow(0 0 7px var(--turn))}
+  .ctrl.dim{opacity:.32;transition:opacity .5s}
+  @keyframes throb{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.5px)}}
+  .ctrl.hl{transform-box:fill-box;transform-origin:center}
+
+  /* badge layer text */
+  .badge-bg{rx:7}
+  .badge-tx{fill:#fff;font-size:10px;font-weight:500;letter-spacing:.08em;text-anchor:middle}
+
+  /* ---------- step card ---------- */
+  .step{margin-top:22px;display:grid;grid-template-columns:1fr;gap:4px}
+  .step-head{display:flex;align-items:center;gap:14px;margin-bottom:6px}
+  .emoji{font-size:34px;line-height:1;filter:drop-shadow(0 4px 8px rgba(75,67,88,.18))}
+  .step-head .meta{flex:1}
+  .chapter-name{font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:.22em;
+    font-size:12px;color:var(--ink-soft)}
+  .counter{font-family:'DM Mono',monospace;font-size:12px;color:var(--ink-soft)}
+  .step h2{font-family:'Fraunces',serif;font-weight:600;font-size:clamp(26px,4vw,40px);
+    line-height:1.08;margin:4px 0 10px;letter-spacing:-.01em}
+  .step p.body{font-size:17px;line-height:1.65;color:#c6c0db;max-width:640px;margin:0 0 18px}
+
+  .chips{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:26px}
+  .chip{display:inline-flex;align-items:center;gap:9px;font-family:'DM Mono',monospace;font-size:12.5px;
+    padding:8px 14px 8px 11px;border-radius:999px;background:var(--ctrl-face);border:1.5px solid var(--panel-edge);color:var(--ink)}
+  .chip .act{font-size:9.5px;text-transform:uppercase;letter-spacing:.12em;color:#fff;
+    padding:3px 7px;border-radius:6px}
+  .chip .act.press{background:var(--press)}
+  .chip .act.hold{background:var(--hold)}
+  .chip .act.turn{background:var(--turn)}
+
+  .nav{display:flex;align-items:center;gap:16px;border-top:1.5px dashed var(--panel-edge);padding-top:22px;margin-bottom:8px}
+  .btn{font-family:'DM Mono',monospace;font-size:14px;letter-spacing:.04em;border:none;cursor:pointer;
+    padding:14px 24px;border-radius:14px;transition:.2s;display:inline-flex;align-items:center;gap:9px}
+  .btn:disabled{opacity:.3;cursor:not-allowed}
+  .btn-next{background:var(--ink);color:var(--cream);box-shadow:0 10px 24px -12px rgba(0,0,0,.8)}
+  .btn-next:hover:not(:disabled){transform:translateY(-2px)}
+  .btn-prev{background:transparent;color:var(--ink-soft);border:1.5px solid var(--panel-edge)}
+  .btn-prev:hover:not(:disabled){color:var(--ink);border-color:var(--lav)}
+  .dots{flex:1;display:flex;gap:7px;justify-content:center;flex-wrap:wrap}
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--panel-edge);cursor:pointer;transition:.25s}
+  .dot:hover{transform:scale(1.4)}
+  .dot.on{background:var(--press);transform:scale(1.25)}
+
+  /* tooltip */
+  #tip{position:fixed;z-index:50;pointer-events:none;background:var(--ink);color:#fff;
+    padding:8px 12px;border-radius:10px;font-size:12.5px;max-width:220px;line-height:1.4;
+    box-shadow:0 8px 20px -6px rgba(0,0,0,.4);opacity:0;transform:translateY(4px);transition:opacity .15s, transform .15s}
+  #tip.show{opacity:1;transform:translateY(0)}
+  #tip b{font-family:'DM Mono',monospace;display:block;margin-bottom:2px;letter-spacing:.04em}
+
+  footer{text-align:center;padding:30px 24px 70px;color:var(--ink-soft);font-size:13px;line-height:1.8}
+  footer a{color:var(--ink);text-decoration:none;border-bottom:1.5px solid var(--lav)}
+  footer a:hover{border-color:var(--press)}
+  .legend{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin:8px 0 22px;
+    font-family:'DM Mono',monospace;font-size:12px;color:var(--ink-soft)}
+  .legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px;vertical-align:middle}
+
+  @media(max-width:680px){
+    .deck{padding:18px 14px 6px;border-radius:22px}
+    .deck::before{display:none}
+    .nav{flex-wrap:wrap}
+    .dots{order:3;flex-basis:100%}
+  }
+</style>
+</head>
+<body>
+  <div class="bg"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="blob b4"></div></div>
+  <div class="grain"></div>
+
+  <header class="hero">
+    <div class="kicker">Roland P‑6 <span></span> a gentle, late-night onboarding</div>
+    <h1>It's late.<br>Let's keep this<br><em>soft and slow.</em></h1>
+    <p>No rush, no panic. The P‑6 is just a little box of fun. Follow the quiet glow — we'll light up exactly what to press, one calm step at a time.</p>
+    <div class="scroll-hint">breathe, then begin</div>
+  </header>
+
+  <main class="console">
+    <div class="legend">
+      <span><i style="background:var(--press)"></i>press / tap</span>
+      <span><i style="background:var(--hold)"></i>hold</span>
+      <span><i style="background:var(--turn)"></i>turn</span>
+    </div>
+
+    <nav class="rail" id="rail"></nav>
+
+    <div class="deck">
+      <div class="device-wrap" id="deviceWrap"></div>
+      <p class="caption" id="caption">↑ hover any control to learn what it does</p>
+    </div>
+
+    <section class="step">
+      <div class="step-head">
+        <span class="emoji" id="emoji">👋</span>
+        <div class="meta">
+          <div class="chapter-name" id="chapterName">Meet your P‑6</div>
+          <div class="counter" id="counter">Step 1 of 5</div>
+        </div>
+      </div>
+      <h2 id="stepTitle">—</h2>
+      <p class="body" id="stepBody">—</p>
+      <div class="chips" id="chips"></div>
+      <div class="nav">
+        <button class="btn btn-prev" id="prev">← back</button>
+        <div class="dots" id="dots"></div>
+        <button class="btn btn-next" id="next">next →</button>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Made with calm energy for your new P‑6 · follow the glow, trust the box.<br>
+    Built from Roland's
+    <a href="https://articles.roland.com/getting-to-know-aira-compact-p-6-creative-sampler/" target="_blank" rel="noopener">official AIRA Compact guide</a>
+    &amp; the
+    <a href="https://www.sweetwater.com/sweetcare/articles/roland-aira-p-6-quickstart-guide/" target="_blank" rel="noopener">Sweetwater quickstart</a>.
+  </footer>
+
+  <div id="tip"></div>
+
+<script>
+/* ============================================================
+   1. DEVICE CONTROL CONFIG  (positions in a 1040 x 470 viewBox)
+   ============================================================ */
+const VB = {w:1040, h:470};
+const C = []; // controls
+
+// mic + delete + screen + wordmark
+C.push({id:'mic', type:'mic', cx:78, cy:90, r:30, label:'MIC', desc:'Built-in microphone — your fastest way to grab a sound.'});
+C.push({id:'delete', type:'btn', x:44, y:140, w:88, h:34, label:'DELETE', desc:'Deletes a sample. Also toggles the mic on/off while sampling.'});
+C.push({id:'screen', type:'screen', x:152, y:52, w:228, h:94, label:'', desc:'The little screen — shows the menu, the value, the vibe.'});
+
+// VALUE + four edit knobs
+C.push({id:'value', type:'knob', cx:432, cy:104, r:36, label:'VALUE', desc:'The steering wheel. Scrolls menus and dials in values.'});
+C.push({id:'kPitch', type:'knob', cx:524, cy:106, r:22, label:'PITCH', desc:'Pitch the sample up (chipmunk) or down (monster).'});
+C.push({id:'kStart', type:'knob', cx:596, cy:106, r:22, label:'START', desc:'Move where the sample starts playing.'});
+C.push({id:'kEnd',   type:'knob', cx:668, cy:106, r:22, label:'END',   desc:'Move where the sample stops playing — trim the tail.'});
+C.push({id:'kLevel', type:'knob', cx:740, cy:106, r:22, label:'LEVEL', desc:'Volume of the sample.'});
+
+// button row
+const BY=178, BH=42;
+[
+ ['sampling','SAMPLING',152,98,'Enter sampling mode. Press again to start & stop recording.'],
+ ['granular','GRANULAR',258,98,'Granular engine — stretch a sliver of sound into a cloud.'],
+ ['kybd','KYBD',364,72,'Play the step keys as a chromatic keyboard.'],
+ ['loop','LOOP',444,72,'Loop the sample forever. SHIFT+LOOP changes direction.'],
+ ['gate','GATE',524,72,'One-shot vs gate. SHIFT+GATE turns on polyphony (chords).'],
+ ['shift','SHIFT',610,80,'The magic key. Hold it for the blue secondary functions.'],
+ ['rec','REC',700,72,'Arm recording for live (real-time) sequencing.'],
+ ['play','PLAY',780,72,'Play / stop the sequencer.'],
+ ['mfx','MFX',862,56,'Multi-FX. Hold MFX + turn VALUE to pick an effect.'],
+ ['lofi','LO-FI',926,56,'Instant lo-fi crunch & warmth.'],
+].forEach(([id,label,x,w,desc])=>C.push({id,type:'btn',x,y:BY,w,h:BH,label,desc}));
+
+// six pads
+[150,280,410,540,670,800].forEach((x,i)=>C.push({
+  id:'pad'+(i+1), type:'pad', x, y:236, w:110, h:92,
+  label:'PAD '+(i+1), desc:'Sample pad '+(i+1)+' — holds one sound. Tap to play it.'
+}));
+
+// sixteen step keys (with a few menu labels)
+const STEPSUB={1:'EXIT',2:'ENTER',3:'QUANTIZE',8:'VOICE'};
+const sx0=60, sw=50, sgap=7.6, sy=348, sh=104;
+const DARK=[2,4,7,9,12,14];
+for(let i=1;i<=16;i++){
+  C.push({id:'step'+i, type:'step', x:sx0+(i-1)*(sw+sgap), y:sy, w:sw, h:sh,
+    label:String(i), sub:STEPSUB[i]||'', dark:DARK.includes(i),
+    desc:'Step key '+i+(STEPSUB[i]?' · also "'+STEPSUB[i]+'" in menus':'')+'. Sequence beats or play notes.'});
+}
+
+const byId = Object.fromEntries(C.map(c=>[c.id,c]));
+const center = c => c.type==='knob'||c.type==='mic' ? {x:c.cx,y:c.cy} : {x:c.x+c.w/2, y:c.y+c.h/2};
+const topOf  = c => c.type==='knob'||c.type==='mic' ? {x:c.cx,y:c.cy-c.r} : {x:c.x+c.w/2, y:c.y};
+
+/* ============================================================
+   2. BUILD THE SVG
+   ============================================================ */
+function esc(s){return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+function ctrlSVG(c){
+  let inner='';
+  if(c.type==='knob'){
+    inner=`<circle class="hit" cx="${c.cx}" cy="${c.cy}" r="${c.r}" fill="var(--ctrl-face)" stroke="var(--ctrl-edge)" stroke-width="2.5"/>
+      <circle cx="${c.cx}" cy="${c.cy}" r="${c.r-6}" fill="none" stroke="var(--ctrl-inner)" stroke-width="2"/>
+      <line x1="${c.cx}" y1="${c.cy}" x2="${c.cx-(c.r-8)*0.5}" y2="${c.cy-(c.r-8)*0.86}" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/>
+      <text class="lbl" x="${c.cx}" y="${c.cy+c.r+15}" text-anchor="middle">${c.label}</text>`;
+  } else if(c.type==='mic'){
+    let dots='';
+    for(let a=0;a<6;a++){const ang=a/6*6.283; dots+=`<circle cx="${c.cx+Math.cos(ang)*11}" cy="${c.cy+Math.sin(ang)*11}" r="2.4" fill="var(--ctrl-soft)"/>`}
+    inner=`<circle class="hit" cx="${c.cx}" cy="${c.cy}" r="${c.r}" fill="var(--ctrl-inner)" stroke="var(--ctrl-edge)" stroke-width="2.5"/>
+      <circle cx="${c.cx}" cy="${c.cy}" r="3" fill="var(--ctrl-soft)"/>${dots}
+      <text class="lbl" x="${c.cx}" y="${c.cy+c.r+15}" text-anchor="middle">${c.label}</text>`;
+  } else if(c.type==='screen'){
+    inner=`<rect class="hit" x="${c.x}" y="${c.y}" width="${c.w}" height="${c.h}" rx="12" fill="var(--screen)" stroke="#2f5a4a" stroke-width="2.5"/>
+      <rect x="${c.x+8}" y="${c.y+8}" width="${c.w-16}" height="${c.h-16}" rx="7" fill="none" stroke="#2a5142" stroke-width="1.5" stroke-dasharray="3 4"/>
+      <text id="screenText" x="${c.x+c.w/2}" y="${c.y+c.h/2+2}" text-anchor="middle" dominant-baseline="middle" fill="var(--screen-ink)" style="font-size:34px;letter-spacing:.06em;font-weight:500;filter:drop-shadow(0 0 6px rgba(111,206,159,.5))">HELLO</text>`;
+  } else if(c.type==='pad'){
+    inner=`<rect class="hit" x="${c.x}" y="${c.y}" width="${c.w}" height="${c.h}" rx="16" fill="var(--ctrl-face)" stroke="var(--ctrl-edge)" stroke-width="2.5"/>
+      <rect x="${c.x+9}" y="${c.y+9}" width="${c.w-18}" height="${c.h-18}" rx="10" fill="var(--ctrl-inner)"/>
+      <text class="lbl" x="${c.x+c.w/2}" y="${c.y+c.h-13}" text-anchor="middle" style="font-size:12px">${c.label}</text>`;
+  } else if(c.type==='step'){
+    const cap = c.dark ? `<rect x="${c.x+4}" y="${c.y}" width="${c.w-8}" height="42" rx="7" fill="var(--ctrl-cap)"/>` : '';
+    inner=`<rect class="hit" x="${c.x}" y="${c.y}" width="${c.w}" height="${c.h}" rx="9" fill="${c.dark?'var(--ctrl-inner)':'var(--ctrl-face)'}" stroke="var(--ctrl-edge)" stroke-width="2.5"/>${cap}
+      ${c.sub?`<text class="lbl-sm" x="${c.x+c.w/2}" y="${c.y+62}" text-anchor="middle">${c.sub}</text>`:''}
+      <text class="lbl" x="${c.x+c.w/2}" y="${c.y+c.h-12}" text-anchor="middle" style="font-size:13px">${c.label}</text>`;
+  } else { // btn
+    const fs = c.w<70?11:12;
+    inner=`<rect class="hit" x="${c.x}" y="${c.y}" width="${c.w}" height="${c.h}" rx="11" fill="var(--ctrl-face)" stroke="var(--ctrl-edge)" stroke-width="2.5"/>
+      <text class="lbl" x="${c.x+c.w/2}" y="${c.y+c.h/2+1}" text-anchor="middle" dominant-baseline="middle" style="font-size:${fs}px">${c.label}</text>`;
+  }
+  return `<g class="ctrl" id="g-${c.id}" data-id="${c.id}">${inner}</g>`;
+}
+
+function buildDevice(){
+  const body=`
+    <rect x="14" y="14" width="${VB.w-28}" height="${VB.h-28}" rx="38" fill="var(--panel)" stroke="var(--panel-edge)" stroke-width="3"/>
+    <rect x="14" y="14" width="${VB.w-28}" height="40" rx="38" fill="rgba(255,255,255,.04)"/>
+    <text x="${VB.w-42}" y="80" text-anchor="end" fill="var(--ink)" style="font-family:Fraunces,serif;font-weight:900;font-size:46px;letter-spacing:-.02em">P‑6</text>
+    <text x="${VB.w-42}" y="102" text-anchor="end" fill="var(--ink-soft)" style="font-size:11px;letter-spacing:.2em">CREATIVE SAMPLER</text>
+    <text x="${VB.w-42}" y="124" text-anchor="end" fill="var(--ink-soft)" style="font-size:9px;letter-spacing:.32em">AIRA COMPACT</text>
+    <circle cx="34" cy="34" r="3.5" fill="var(--ctrl-soft)"/><circle cx="${VB.w-34}" cy="34" r="3.5" fill="var(--ctrl-soft)"/>
+    <circle cx="34" cy="${VB.h-34}" r="3.5" fill="var(--ctrl-soft)"/><circle cx="${VB.w-34}" cy="${VB.h-34}" r="3.5" fill="var(--ctrl-soft)"/>`;
+  const ctrls = C.map(ctrlSVG).join('');
+  document.getElementById('deviceWrap').innerHTML =
+    `<svg class="device" viewBox="0 0 ${VB.w} ${VB.h}" role="img" aria-label="Roland P-6 control panel">
+       ${body}<g id="ctrls">${ctrls}</g><g id="badges"></g>
+     </svg>`;
+}
+
+/* ============================================================
+   3. LESSONS
+   ============================================================ */
+const P=n=>'pad'+n, S=n=>'step'+n;
+const allPads=[1,2,3,4,5,6].map(P);
+const allSteps=Array.from({length:16},(_,i)=>S(i+1));
+// accepts both ['id','action'] tuples and {c,a} objects, in any mix
+const hi=(...items)=>items.map(it=>Array.isArray(it)?{c:it[0],a:it[1]}:it);
+
+const LESSONS=[
+ {emoji:'👋', name:'Meet your P‑6', steps:[
+   {scr:'HELLO', t:'These six pads are home base', b:'Each pad holds one sound. Tap a pad and you hear it — a drum, a voice, a sample of your cat. Everything you make starts here.',
+    hi:allPads.map(c=>({c,a:'press'}))},
+   {scr:'STEPS', t:'The bottom row is your sequencer', b:'Sixteen step keys. Light them up to place beats in time — or press KYBD and play them like a tiny piano. Don\'t worry, we\'ll get there gently.',
+    hi:allSteps.map(c=>({c,a:'press'}))},
+   {scr:'SHAPE', t:'Four knobs to shape any sound', b:'Up top: PITCH, START, END, LEVEL. They change how a sample plays back — higher, shorter, louder. You\'ll reach for these constantly.',
+    hi:hi(['kPitch','turn'],['kStart','turn'],['kEnd','turn'],['kLevel','turn'])},
+   {scr:'MENU', t:'VALUE + the screen run the menus', b:'The big VALUE knob scrolls through options shown on the little screen. Whenever something feels hidden, it lives in here.',
+    hi:hi(['value','turn'],['screen','press'])},
+   {scr:'SHIFT', t:'SHIFT unlocks the secret layer', b:'Hold SHIFT to reach the blue functions printed around the panel. Any time a step says “SHIFT + something”, this is the friend you hold down first.',
+    hi:hi(['shift','hold'])},
+ ]},
+ {emoji:'🎙️', name:'Sample a sound', steps:[
+   {scr:'SAMPLE', t:'Press SAMPLING to begin', b:'One tap puts the P‑6 into sampling mode. The screen says SAMPLE — it\'s ready and listening for what to capture.',
+    hi:hi(['sampling','press'])},
+   {scr:'MIC ON', t:'Turn the mic on with DELETE', b:'In sampling mode, DELETE toggles the built-in microphone. Flip it on so you can grab a sound from the air — a clap, a word, a tap on your desk.',
+    hi:hi(['delete','press'],['mic','press'])},
+   {scr:'PAD 1', t:'Pick where it lands', b:'Tap a pad to choose the home for your new sound. Let\'s use PAD 1. Whatever you record will live here.',
+    hi:hi(['pad1','press'])},
+   {scr:'REC ●', t:'Press SAMPLING again — and make a sound', b:'This starts the recording. Clap, hum, tap a mug, say hi. Keep it short and sweet (a few seconds is plenty).',
+    hi:hi(['sampling','press'])},
+   {scr:'PLAY 1', t:'Stop, then play it back', b:'Press SAMPLING once more to stop recording. Now tap PAD 1 — there\'s your sound, living in the box. You just sampled. 🎉',
+    hi:hi(['sampling','press'],['pad1','press'])},
+ ]},
+ {emoji:'✨', name:'Shape your sample', steps:[
+   {scr:'TRIM', t:'Trim the edges', b:'Turn START and END to clip off silence or dead air. Tighten the sound until only the good part plays.',
+    hi:hi(['kStart','turn'],['kEnd','turn'])},
+   {scr:'PITCH', t:'Pitch it somewhere new', b:'Turn PITCH up for a squeaky chipmunk, down for a slow monster. Same sound, totally new character.',
+    hi:hi(['kPitch','turn'])},
+   {scr:'LOOP', t:'Make it repeat', b:'Press LOOP and the sample plays around and around — great for pads, textures, and held notes.',
+    hi:hi(['loop','press'])},
+   {scr:'REV', t:'SHIFT + LOOP flips the direction', b:'Hold SHIFT and tap LOOP to cycle forward → reverse → alternate. Reverse cymbals and backwards vocals, instantly.',
+    hi:hi(['shift','hold'],['loop','press'])},
+   {scr:'POLY', t:'SHIFT + GATE for chords', b:'Hold SHIFT and tap GATE to switch the pad to polyphonic — now multiple notes ring out together instead of cutting each other off.',
+    hi:hi(['shift','hold'],['gate','press'])},
+ ]},
+ {emoji:'🔪', name:'Chop it up', steps:[
+   {scr:'PAD 1', t:'Select the sample to slice', b:'Tap the pad holding the sound you want to chop into pieces — say a drum loop on PAD 1.',
+    hi:hi(['pad1','press'])},
+   {scr:'VOICE', t:'Open the Voice menu', b:'Hold SHIFT and tap the VOICE step key (step 8). The screen opens the Voice menu where slicing lives.',
+    hi:hi(['shift','hold'],['step8','press'])},
+   {scr:'CHOP', t:'Find CHOP, press ENTER', b:'Turn VALUE until the screen reads CHOP, then tap the ENTER step key (step 2) to dive in.',
+    hi:hi(['value','turn'],['step2','press'])},
+   {scr:'CHOP 16', t:'Choose how many slices', b:'Turn VALUE to set the number of slices — 16 is a friendly start. The P‑6 cuts the sample into even pieces for you.',
+    hi:hi(['value','turn'])},
+   {scr:'KYBD', t:'Play your slices', b:'Press KYBD — now each step key triggers one slice. Tap across them to re-arrange your loop into something brand new.',
+    hi:hi(['kybd','press'],...allSteps.map(c=>({c,a:'press'})))},
+ ]},
+ {emoji:'🌫️', name:'Granular magic', steps:[
+   {scr:'GRAIN', t:'Switch a pad to granular', b:'Press GRANULAR and choose a pad. The P‑6 now reads the sample as a cloud of tiny grains instead of one solid sound.',
+    hi:hi(['granular','press'],['pad1','press'])},
+   {scr:'MORPH', t:'Morph the cloud with the knobs', b:'The four top knobs now shape the grains — position, size, density, pitch. Tiny turns create huge, evolving textures.',
+    hi:hi(['kPitch','turn'],['kStart','turn'],['kEnd','turn'],['kLevel','turn'])},
+   {scr:'KYBD', t:'Play it like an instrument', b:'Press KYBD to play the granular texture chromatically — up to four notes at once. Ambient pads from a half-second sample. Dreamy.',
+    hi:hi(['kybd','press'])},
+ ]},
+ {emoji:'🥁', name:'Build a beat', steps:[
+   {scr:'PAD 1', t:'Pick the sound to sequence', b:'Tap a pad to choose what you\'re placing — let\'s build a kick drum on PAD 1.',
+    hi:hi(['pad1','press'])},
+   {scr:'STEP', t:'Tap steps to place the hits', b:'Now tap the step keys where you want the kick to land. Try 1, 5, 9 and 13 for a steady four-on-the-floor pulse.',
+    hi:hi(['step1','press'],['step5','press'],['step9','press'],['step13','press'])},
+   {scr:'TUNE', t:'Tune a single hit', b:'Hold any lit step and turn VALUE to change just that hit\'s pitch — instant basslines and melodies from one pad.',
+    hi:hi(['step1','hold'],['value','turn'])},
+   {scr:'PLAY ▶', t:'Press PLAY and groove', b:'Hit PLAY to loop your pattern. Add another pad (a snare, a clap) and stack more steps. Congrats — that\'s a beat.',
+    hi:hi(['play','press'])},
+ ]},
+ {emoji:'🎹', name:'Play it live', steps:[
+   {scr:'ARM', t:'Arm recording with REC', b:'Press REC to get ready to capture a live performance instead of placing steps by hand.',
+    hi:hi(['rec','press'])},
+   {scr:'REC ▶', t:'Press PLAY to roll', b:'With REC armed, press PLAY. The sequencer starts rolling and now listens for whatever you play.',
+    hi:hi(['play','press'])},
+   {scr:'LIVE', t:'Tap pads in time', b:'Finger-drum on the pads (or press KYBD and play melodies). Everything you play gets recorded into the loop as it spins.',
+    hi:hi(...allPads.map(c=>({c,a:'press'})),['kybd','press'])},
+   {scr:'QNTZ', t:'Tidy the timing', b:'A little sloppy? Hold SHIFT and tap QUANTIZE (step 3) to snap your hits neatly onto the grid. Loose feel or tight — your call.',
+    hi:hi(['shift','hold'],['step3','press'])},
+ ]},
+ {emoji:'🌈', name:'Add effects', steps:[
+   {scr:'MFX', t:'Choose an effect', b:'Hold MFX and turn VALUE to scroll the multi-FX — vinyl crackle, scatter, DJ looper, reverbs and more. Pick one that fits the mood.',
+    hi:hi(['mfx','hold'],['value','turn'])},
+   {scr:'FX', t:'Tweak it live', b:'The knobs now bend the effect in real time. Sweep them while the loop plays — this is where it starts to feel alive.',
+    hi:hi(['kPitch','turn'],['kStart','turn'],['kEnd','turn'],['kLevel','turn'])},
+   {scr:'LOFI', t:'One-tap warmth', b:'Press LO-FI for instant crunchy, dusty, tape-warm character across the whole mix. The easiest glow-up on the box.',
+    hi:hi(['lofi','press'])},
+   {scr:'VIBE', t:'Press PLAY and enjoy', b:'Roll the loop with effects on and just listen. You\'re not learning anymore — you\'re making music.',
+    hi:hi(['play','press'])},
+ ]},
+ {emoji:'🎶', name:'Make a song', steps:[
+   {scr:'SONG', t:'A song = patterns, chained', b:'Everything you just built — pads plus steps — is one pattern. A song is simply several patterns played in order. You already have the hard part.',
+    hi:hi(...allPads.map(c=>({c,a:'press'})),...[1,5,9,13].map(n=>({c:S(n),a:'press'})))},
+   {scr:'dUPL', t:'Duplicate & arrange', b:'Hold SHIFT and tap PLAY to reach the pattern tools — duplicate a pattern (dUPL), tweak the copy, and chain variations into a full arrangement.',
+    hi:hi(['shift','hold'],['play','press'])},
+   {scr:'USB', t:'Bring in sounds from your computer', b:'Want pro samples? Connect the P‑6 by USB‑C and use the free P‑6 SampleTool app — drag, drop, and transfer sounds straight onto the pads.',
+    hi:hi(['screen','press'])},
+   {scr:'♡ ♡ ♡', t:'That\'s the whole box. Go play.', b:'Sample, shape, chop, sequence, effect, arrange. You officially know your P‑6 — the rest is just hours of happy noise. We believe in you. 🎉',
+    hi:allPads.map(c=>({c,a:'press'}))},
+ ]},
+];
+
+/* ============================================================
+   4. STATE + RENDER
+   ============================================================ */
+let L=0, S_=0; // lesson, step
+const $=id=>document.getElementById(id);
+
+function clearHi(){
+  document.querySelectorAll('.ctrl').forEach(g=>{g.classList.remove('hl','press','hold','turn','dim')});
+  $('badges').innerHTML='';
+}
+function applyHi(list){
+  clearHi();
+  const active=new Set(list.map(x=>x.c));
+  // dim everything else softly
+  C.forEach(c=>{ if(!active.has(c.id)) document.getElementById('g-'+c.id).classList.add('dim'); });
+  let badges='';
+  list.forEach(({c,a})=>{
+    const g=document.getElementById('g-'+c); if(!g)return;
+    g.classList.add('hl',a);
+    g.classList.remove('dim');
+    const ctrl=byId[c]; const t=topOf(ctrl);
+    const txt=a.toUpperCase();
+    const w=txt.length*7+16;
+    const col=a==='press'?'var(--press)':a==='hold'?'var(--hold)':'var(--turn)';
+    badges+=`<g class="badge" style="animation:throb 1.2s ease-in-out infinite">
+      <rect x="${t.x-w/2}" y="${t.y-26}" width="${w}" height="18" rx="7" fill="${col}"/>
+      <polygon points="${t.x-5},${t.y-8} ${t.x+5},${t.y-8} ${t.x},${t.y-3}" fill="${col}"/>
+      <text class="badge-tx" x="${t.x}" y="${t.y-13.5}" dominant-baseline="middle">${txt}</text></g>`;
+  });
+  $('badges').innerHTML=badges;
+}
+
+function setScreen(txt){ const el=$('screenText'); if(el) el.textContent=txt; }
+
+function render(){
+  const lesson=LESSONS[L], step=lesson.steps[S_];
+  // device
+  applyHi(step.hi);
+  setScreen(step.scr);
+  // step card
+  $('emoji').textContent=lesson.emoji;
+  $('chapterName').textContent=lesson.name;
+  $('counter').textContent=`Step ${S_+1} of ${lesson.steps.length}`;
+  $('stepTitle').textContent=step.t;
+  $('stepBody').textContent=step.b;
+  // chips
+  const seen=new Set();
+  $('chips').innerHTML=step.hi.filter(x=>{const k=x.c+x.a; if(seen.has(k))return false; seen.add(k); return true;})
+    .slice(0,8)
+    .map(({c,a})=>`<span class="chip"><span class="act ${a}">${a}</span>${byId[c].label}</span>`).join('')
+    + (step.hi.length>8?`<span class="chip" style="border-style:dashed">…and across the grid</span>`:'');
+  // dots
+  $('dots').innerHTML=lesson.steps.map((_,i)=>`<span class="dot ${i===S_?'on':''}" data-s="${i}"></span>`).join('');
+  // nav buttons
+  $('prev').disabled = (L===0 && S_===0);
+  const last = (L===LESSONS.length-1 && S_===lesson.steps.length-1);
+  $('next').textContent = last ? 'start over ↻' : (S_===lesson.steps.length-1 ? 'next chapter →' : 'next →');
+  // rail
+  renderRail();
+  $('caption').textContent='↑ hover any control to learn what it does';
+}
+
+function renderRail(){
+  $('rail').innerHTML=LESSONS.map((l,i)=>
+    `<button class="pill ${i===L?'active':''} ${i<L?'done':''}" data-l="${i}">
+       <span class="n">${String(i+1).padStart(2,'0')}</span>${l.emoji} ${l.name}</button>`).join('');
+  // keep active pill in view
+  const act=$('rail').querySelector('.pill.active');
+  if(act && act.scrollIntoView) act.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});
+}
+
+function go(dir){
+  const lesson=LESSONS[L];
+  if(dir>0){
+    if(L===LESSONS.length-1 && S_===lesson.steps.length-1){ L=0;S_=0; } // start over
+    else if(S_<lesson.steps.length-1) S_++;
+    else { L++; S_=0; }
+  } else {
+    if(S_>0) S_--;
+    else if(L>0){ L--; S_=LESSONS[L].steps.length-1; }
+  }
+  render();
+}
+
+/* ============================================================
+   5. EVENTS
+   ============================================================ */
+try {
+  buildDevice();
+  render();
+  // self-check: the device and the flow must actually be alive
+  const built = document.querySelectorAll('.ctrl').length;
+  if(built !== C.length) throw new Error('Built '+built+' of '+C.length+' controls');
+} catch(err){
+  console.error(err);
+  document.getElementById('caption').innerHTML =
+    '⚠️ something glitched while loading — '+err.message+'. Try refreshing the page.';
+  document.getElementById('caption').style.color = 'var(--press)';
+}
+
+$('next').addEventListener('click',()=>go(1));
+$('prev').addEventListener('click',()=>go(-1));
+$('dots').addEventListener('click',e=>{const d=e.target.closest('.dot');if(d){S_=+d.dataset.s;render();}});
+$('rail').addEventListener('click',e=>{const p=e.target.closest('.pill');if(p){L=+p.dataset.l;S_=0;render();}});
+
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight') go(1);
+  if(e.key==='ArrowLeft') go(-1);
+});
+
+// tooltip + caption on control hover/click
+const tip=$('tip');
+$('deviceWrap').addEventListener('mousemove',e=>{
+  const g=e.target.closest('.ctrl');
+  if(!g){tip.classList.remove('show');return;}
+  const c=byId[g.dataset.id];
+  tip.innerHTML=`<b>${c.label||'SCREEN'}</b>${c.desc}`;
+  tip.style.left=Math.min(e.clientX+14, innerWidth-240)+'px';
+  tip.style.top=(e.clientY+16)+'px';
+  tip.classList.add('show');
+});
+$('deviceWrap').addEventListener('mouseleave',()=>tip.classList.remove('show'));
+$('deviceWrap').addEventListener('click',e=>{
+  const g=e.target.closest('.ctrl'); if(!g)return;
+  const c=byId[g.dataset.id];
+  $('caption').textContent=`${c.label||'Screen'} — ${c.desc}`;
+  setScreen((c.label||'SCREEN').slice(0,8));
+});
+</script>
+</body>
+</html>
